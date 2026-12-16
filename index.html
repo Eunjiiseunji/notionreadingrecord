@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Books Read This Year</title>
+<meta name="claude:search" content="A small cozy reading-count widget titled Books Read This Year. The user clicks a number to type in how many books they finished this year, and a vertical stack of book spines grows beneath it. Warm wood, sage and dusty rose palette in the style of a garden-window Notion cover.">
+<style>
+  :root {
+    --bg: #f7f2e9;
+    --card: #fbf7f0;
+    --ink: #3d3428;
+    --ink-soft: #8a7b68;
+    --wood: #6b4a2f;
+    --line: #e6dccb;
+    --accent: #8aa37b;
+    --shadow: 0 1px 2px rgba(61, 52, 40, .06), 0 6px 18px rgba(61, 52, 40, .06);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #1f1b16;
+      --card: #2a241d;
+      --ink: #f1e9dc;
+      --ink-soft: #a89a84;
+      --wood: #c49a6c;
+      --line: #3d342a;
+      --accent: #9ab88a;
+      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #1f1b16;
+    --card: #2a241d;
+    --ink: #f1e9dc;
+    --ink-soft: #a89a84;
+    --wood: #c49a6c;
+    --line: #3d342a;
+    --accent: #9ab88a;
+    --shadow: 0 1px 2px rgba(0,0,0,.3), 0 6px 18px rgba(0,0,0,.25);
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: "Hiragino Sans", "Noto Sans JP", "Yu Gothic", system-ui, -apple-system, sans-serif;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: env(safe-area-inset-top, 0px) 12px env(safe-area-inset-bottom, 0px);
+  }
+  .card {
+    width: 100%;
+    max-width: 300px;
+    min-height: 560px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    box-shadow: var(--shadow);
+    padding: 22px 20px 20px;
+    margin: 8px 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .title {
+    font-size: 17px;
+    font-weight: 700;
+    letter-spacing: .01em;
+    margin: 0 0 16px;
+    padding-left: 12px;
+    border-left: 3px solid var(--wood);
+    line-height: 1.3;
+  }
+  .count-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: center;
+    gap: 6px;
+    margin-top: 4px;
+  }
+  #count {
+    font-family: Georgia, "Times New Roman", "Hiragino Mincho ProN", serif;
+    font-size: 64px;
+    font-weight: 700;
+    color: var(--wood);
+    background: transparent;
+    border: none;
+    border-bottom: 2px dashed transparent;
+    width: 2.4em;
+    text-align: center;
+    padding: 0;
+    cursor: pointer;
+    outline: none;
+    -moz-appearance: textfield;
+    appearance: textfield;
+    border-radius: 6px;
+    transition: border-color .15s, background .15s;
+  }
+  #count::-webkit-outer-spin-button,
+  #count::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  #count:hover { background: rgba(107, 74, 47, .06); }
+  #count:focus {
+    cursor: text;
+    background: rgba(107, 74, 47, .08);
+    border-bottom-color: var(--wood);
+  }
+  .unit {
+    font-size: 16px;
+    color: var(--ink-soft);
+  }
+  .hint {
+    text-align: center;
+    font-size: 11px;
+    color: var(--ink-soft);
+    margin: 2px 0 10px;
+    letter-spacing: .03em;
+  }
+  .shelf {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    min-height: 260px;
+    padding: 6px 0 0;
+    position: relative;
+  }
+  .shelf::after {
+    content: "";
+    display: block;
+    width: 92%;
+    height: 8px;
+    margin-top: 0;
+    border-radius: 3px;
+    background: linear-gradient(to bottom, #a77d52, var(--wood));
+    box-shadow: 0 3px 6px rgba(61, 52, 40, .15);
+  }
+  .stack {
+    display: flex;
+    flex-direction: column-reverse;
+    align-items: center;
+    width: 100%;
+  }
+  .book {
+    border-radius: 2px 3px 3px 2px;
+    border-top: 1px solid rgba(255,255,255,.35);
+    border-bottom: 1px solid rgba(0,0,0,.12);
+    box-shadow:
+      inset 7px 0 0 rgba(255,255,255,.22),
+      inset -4px 0 0 rgba(0,0,0,.14),
+      0 1px 1px rgba(61,52,40,.12);
+    animation: drop .28s ease-out both;
+  }
+  .book.pages::before { content: none; }
+  @keyframes drop {
+    from { transform: translateY(-6px); opacity: 0; }
+    to   { transform: translateY(0);    opacity: 1; }
+  }
+  .more {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 6px;
+  }
+  .empty {
+    font-size: 12px;
+    color: var(--ink-soft);
+    margin-bottom: 14px;
+    text-align: center;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .book { animation: none; }
+  }
+</style>
+</head>
+<body>
+  <section class="card" aria-label="Books Read This Year">
+    <h1 class="title">Books Read This Year</h1>
+
+    <div class="count-row">
+      <input id="count" type="number" inputmode="numeric" min="0" max="999" step="1" value="0" aria-label="今年読んだ冊数">
+      <span class="unit">冊</span>
+    </div>
+    <p class="hint">数字をクリックして入力</p>
+
+    <div class="shelf" id="shelf">
+      <div class="stack" id="stack"></div>
+      <p class="empty" id="empty">まだ 0 冊。最初の一冊を積みましょう</p>
+    </div>
+  </section>
+
+<script>
+  (function () {
+    var KEY = "books-read-this-year";
+    var MAX = 999;
+    var SHOW_LIMIT = 60;
+    // Garden-cover palette: sage, dusty rose, ochre, wood, lavender, moss, cream, clay
+    var PALETTE = ["#8aa37b", "#d9a3a0", "#c9a24a", "#6b4a2f", "#9b8bb4", "#4f6b4a", "#e3cfa9", "#b5704f"];
+
+    var input = document.getElementById("count");
+    var stack = document.getElementById("stack");
+    var empty = document.getElementById("empty");
+
+    function load() {
+      try {
+        var v = parseInt(localStorage.getItem(KEY), 10);
+        return isNaN(v) ? 0 : clamp(v);
+      } catch (e) {
+        return 0;
+      }
+    }
+
+    function save(n) {
+      try { localStorage.setItem(KEY, String(n)); } catch (e) { /* storage unavailable: keep in memory */ }
+    }
+
+    function clamp(n) {
+      n = Math.floor(Number(n));
+      if (!isFinite(n) || n < 0) return 0;
+      return Math.min(n, MAX);
+    }
+
+    function render(n) {
+      input.value = n;
+      stack.innerHTML = "";
+      empty.style.display = n === 0 ? "block" : "none";
+
+      var shown = Math.min(n, SHOW_LIMIT);
+      var thick = n > 25 ? 9 : 15;
+      var frag = document.createDocumentFragment();
+
+      if (n > SHOW_LIMIT) {
+        var more = document.createElement("div");
+        more.className = "more";
+        more.textContent = "＋" + (n - SHOW_LIMIT) + "冊";
+        frag.appendChild(more);
+      }
+
+      for (var i = 0; i < shown; i++) {
+        var b = document.createElement("div");
+        b.className = "book";
+        b.style.background = PALETTE[(i * 5) % PALETTE.length];
+        b.style.width = (74 + ((i * 37) % 21)) + "%";
+        b.style.height = thick + "px";
+        b.style.transform = "translateX(" + (((i * 13) % 9) - 4) + "px)";
+        b.style.animationDelay = (Math.min(i, 20) * 12) + "ms";
+        frag.appendChild(b);
+      }
+
+      stack.appendChild(frag);
+    }
+
+    function commit() {
+      var n = clamp(input.value === "" ? 0 : input.value);
+      save(n);
+      render(n);
+    }
+
+    input.addEventListener("input", function () {
+      if (input.value === "") return;
+      var n = clamp(input.value);
+      save(n);
+      render(n);
+    });
+    input.addEventListener("blur", commit);
+    input.addEventListener("keydown", function (e) {
+      if (e.key === "Enter") { commit(); input.blur(); }
+    });
+    input.addEventListener("focus", function () { input.select(); });
+
+    render(load());
+  })();
+</script>
+</body>
+</html>
